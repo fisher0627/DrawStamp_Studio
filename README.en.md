@@ -198,4 +198,4 @@ Apache-2.0. See [LICENSE](LICENSE).
 
 ### SEO and measurement
 
-Stamp fonts load on demand. The [extraction guide](https://wosp.cc.cd/en/extract-transparent-stamp) includes downloadable synthetic examples and direct tool links. The existing Umami integration tracks privacy-scoped product completion events on production; see [measurement definitions](docs/seo-measurement.md).
+Stamp fonts load on demand. The [extraction guide](https://wosp.cc.cd/en/extract-transparent-stamp) includes downloadable synthetic examples and direct tool links. No third-party analytics script loads by default; set `VITE_UMAMI_WEBSITE_ID` at build time to enable privacy-scoped Umami product completion events (see [measurement definitions](docs/seo-measurement.md)).

@@ -46,7 +46,7 @@ export const legalContent: Record<'zh' | 'en', { privacy: LegalPageContent; term
         {
           title: '3. 第三方服务',
           items: [
-            'Umami Analytics：统计页面访问、教程入口点击，以及提取、导出和本地保存是否成功。操作事件只包含语言、固定页面或功能名称、导出格式等状态，不包含公司名称、文件名、图片或印章文字；不设置自定义用户标识，并尊重浏览器 Do Not Track 设置。',
+            'Umami Analytics（可选启用）：仅在站点配置统计 ID 时加载，用于统计页面访问、教程入口点击，以及提取、导出和本地保存是否成功。操作事件只包含语言、固定页面或功能名称、导出格式等状态，不包含公司名称、文件名、图片或印章文字；不设置自定义用户标识，并尊重浏览器 Do Not Track 设置。',
             'Cloudflare Pages：用于托管静态网站，并提供基础 CDN、安全和访问日志能力。'
           ]
         },
@@ -111,7 +111,7 @@ export const legalContent: Record<'zh' | 'en', { privacy: LegalPageContent; term
       sections: [
         { title: '1. Information we process', paragraphs: ['DrawStamp Studio is designed to protect your privacy. This policy explains how information related to website visits is handled.'], items: ['Analytics data: site analytics may record basic information such as browser type, visit time, and page path to help us understand site usage.', 'Local storage: stamp templates, drafts, language preferences, and editor settings are stored on your device. DrawStamp Studio cannot access this local content.'] },
         { title: '2. How information is used', paragraphs: ['Visit data is used only to operate and improve the site, understand page usage, and protect site security.'] },
-        { title: '3. Third-party services', items: ['Umami Analytics: measures page visits, guide links, and successful extraction, export and local saves. Events contain only language, fixed page or feature names, export format and similar states—not company names, file names, images or stamp text. We do not set custom user IDs and respect browser Do Not Track settings.', 'Cloudflare Pages: hosts the static website and provides CDN, security, and basic access-log services.'] },
+        { title: '3. Third-party services', items: ['Umami Analytics (optional): loaded only when a site analytics ID is configured, to measure page visits, guide links, and successful extraction, export and local saves. Events contain only language, fixed page or feature names, export format and similar states—not company names, file names, images or stamp text. We do not set custom user IDs and respect browser Do Not Track settings.', 'Cloudflare Pages: hosts the static website and provides CDN, security, and basic access-log services.'] },
         { title: '4. Cookies and local data', paragraphs: ['The core editor does not require an account. You can clear local drafts, templates, language preferences, and other local data through your browser settings.'] },
         { title: '5. Data security', paragraphs: ['Stamp drawing, image extraction, and export run locally in your browser. We do not actively upload your stamp images or templates.'] },
         { title: '6. Your choices', paragraphs: ['You can view or delete local data through your browser settings and use browser or privacy tools to limit analytics.'] },
