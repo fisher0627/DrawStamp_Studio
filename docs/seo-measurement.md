@@ -8,7 +8,7 @@ Before: the default home requested `STLiti-BiGNrQmg.woff2` (2,441,976 bytes), an
 
 ## Event definitions
 
-Umami analytics is disabled by default and injected into `index.html` only when `VITE_UMAMI_WEBSITE_ID` is set at build time, targeting production `wosp.cc.cd` only. No custom user ID is used. Local previews and browser Do Not Track are excluded. URL search/hash parameters are excluded; event referrers are reduced to origin. A bounded in-memory queue handles the tracker loading late, without network retries. Blocking analytics never blocks editing.
+Umami website (`bfa6f149-dfe7-429d-b59e-869e4d8b29a6`, overridable via `VITE_UMAMI_WEBSITE_ID`): production `wosp.cc.cd` only. No custom user ID is used. Local previews and browser Do Not Track are excluded. URL search/hash parameters are excluded; event referrers are reduced to origin. A bounded in-memory queue handles the tracker loading late, without network retries. Blocking analytics never blocks editing.
 
 | Event | Trigger | Additional allowed fields |
 |---|---|---|

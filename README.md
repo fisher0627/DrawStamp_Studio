@@ -309,4 +309,4 @@ npm test          # PNG/JPEG 分辨率元数据回归检查
 
 ### SEO 与效果统计
 
-默认首页按需加载印章字体；[提取教程](https://wosp.cc.cd/extract-transparent-stamp)提供可下载的合成示例和工具直达入口。默认不加载第三方统计脚本；如需启用 Umami 匿名功能事件统计，可在构建环境变量中设置 `VITE_UMAMI_WEBSITE_ID`，详见[统计口径与验证](docs/seo-measurement.md)。
+默认首页按需加载印章字体；[提取教程](https://wosp.cc.cd/extract-transparent-stamp)提供可下载的合成示例和工具直达入口。生产站点使用 Umami 记录匿名功能完成事件，详见[统计口径与验证](docs/seo-measurement.md)。

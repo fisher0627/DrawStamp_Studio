@@ -13,12 +13,11 @@ export default defineConfig(({ mode }) => {
     plugins: [
       vue(),
       {
-        name: 'optional-umami-analytics',
+        name: 'umami-website-id-override',
         transformIndexHtml(html) {
           if (!umamiWebsiteId) return html
           const escapedId = umamiWebsiteId.replace(/["&<>]/g, '')
-          const tag = `    <script id="site-analytics" defer data-domains="wosp.cc.cd" data-exclude-search="true" data-exclude-hash="true" data-do-not-track="true" src="https://cloud.umami.is/script.js" data-website-id="${escapedId}"></script>\n`
-          return html.replace('  </head>', `${tag}  </head>`)
+          return html.replace(/data-website-id="[^"]*"/, `data-website-id="${escapedId}"`)
         }
       }
     ],

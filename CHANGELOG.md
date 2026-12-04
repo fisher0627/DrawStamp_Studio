@@ -4,7 +4,7 @@
 
 ## Unreleased
 
-- Remove the hardcoded third-party Umami website ID from `index.html`; analytics now loads only when `VITE_UMAMI_WEBSITE_ID` is configured at build time.
+- Switch the Umami website ID in `index.html` to the project's own tracker (`VITE_UMAMI_WEBSITE_ID` can still override it at build time).
 - Replace the bundled commercial STLiti (华文隶书) font with the open-source Ma Shan Zheng font (SIL OFL 1.1); Lishu options now use locally installed fonts first and fall back to Ma Shan Zheng.
 - Remove the unused `rollup` dependency, upgrade `vue-i18n` to a stable release, and apply security fixes for production dependencies.
 - Ignore local work folders that may contain private documents.
