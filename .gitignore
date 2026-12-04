@@ -40,3 +40,8 @@ jspm_packages/
 
 .vscode
 .idea
+
+# Local work folders (may contain real contracts / private data)
+.contract-work/
+.workbuddy/
+design-previews/

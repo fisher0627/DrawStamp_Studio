@@ -19,11 +19,15 @@ test('Fonts load only for active document elements, including font aliases', asy
   const config = { company: { fontFamily: 'STLiti' }, companyList: [{ fontFamily: 'SimSun' }], stampTypeList: [] }
   await api.ensureStampFontsLoaded(api.getStampFontFamilies(config))
   assert.equal(requests.length, 1)
-  assert.ok(!requests[0].includes('DrawStamp-STLiti'))
-  config.companyList[0].fontFamily = '华文隶书'
+  assert.ok(!requests[0].includes('DrawStamp-MaShanZheng'))
+  config.companyList[0].fontFamily = '马善政楷书'
   await api.ensureStampFontsLoaded(api.getStampFontFamilies(config))
-  assert.ok(requests[1].includes('DrawStamp-STLiti'))
+  assert.ok(requests[1].includes('DrawStamp-MaShanZheng'))
   assert.ok(api.getStampFontFamilies({ stampCodeList: [], stampCode: { fontFamily: 'STLiti' } }).includes('STLiti'))
+  // Commercial 隶书 is never bundled: local fonts first, bundled OFL brush font only as fallback.
+  const litiStack = api.getFontCssFamily('华文隶书')
+  assert.ok(!litiStack.includes('DrawStamp-STLiti'))
+  assert.ok(litiStack.indexOf('"STLiti"') < litiStack.indexOf('DrawStamp-MaShanZheng'))
 })
 
 test('Analytics preserves landing context, strips unknown values and flushes each delayed event once', async () => {

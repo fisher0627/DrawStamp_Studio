@@ -35,7 +35,7 @@
 
 - 字体栈（中文 UI/正文，系统栈零下载）：
   `-apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif`
-- 装饰中文字体 `DrawStamp-STLiti`（华文隶体）**仅**用于 canvas 印章绘制，绝不进 UI 文字
+- 装饰中文字体 `DrawStamp-MaShanZheng`（马善政楷书，SIL OFL 1.1）**仅**用于 canvas 印章绘制，绝不进 UI 文字
 - 字重只用 400 / 500 / 600 / 700；**禁用 `font-style: italic`**（中文伪斜体禁令）
 - 数字一律 `font-variant-numeric: tabular-nums`（尺寸 mm、缩放 %、倍率不跳动）
 - 行高 1.4–1.6；正文 ≥ 14px；中西文/数字之间加空格

@@ -25,13 +25,21 @@ const fontAliases: Record<string, string> = {
   '反正小标宋': 'FZXiaoBiaoSong-B05S',
   '反正小标宋体': 'FZXiaoBiaoSong-B05S',
   '小标宋': 'FZXiaoBiaoSong-B05S',
-  'FZXBSJW--GB1-0': 'FZXiaoBiaoSong-B05S'
+  'FZXBSJW--GB1-0': 'FZXiaoBiaoSong-B05S',
+  '马善政楷书': 'MaShanZheng',
+  '马善政毛笔楷书': 'MaShanZheng',
+  'Ma Shan Zheng': 'MaShanZheng'
 }
 
+// Bundled open-source brush font (SIL OFL 1.1). Commercial 隶书 fonts are not bundled;
+// they are used only when installed locally, with this font as the calligraphic fallback.
+const BUNDLED_BRUSH_FONT = 'DrawStamp-MaShanZheng'
+
 const fontFallbacks: Record<string, string[]> = {
-  STLiti: ['DrawStamp-STLiti', 'STLiti', '华文隶书', 'ST Liti', 'LiSu', '隶书', 'Libian SC', 'serif'],
-  LiSu: ['DrawStamp-STLiti', 'LiSu', '隶书', 'STLiti', '华文隶书', 'Libian SC', 'serif'],
-  SimLi: ['DrawStamp-STLiti', 'SimLi', '隶书', 'LiSu', 'STLiti', '华文隶书', 'serif'],
+  MaShanZheng: [BUNDLED_BRUSH_FONT, 'Ma Shan Zheng', 'KaiTi', '楷体', 'Kaiti SC', 'serif'],
+  STLiti: ['STLiti', '华文隶书', 'ST Liti', 'LiSu', '隶书', 'Libian SC', 'Baoli SC', BUNDLED_BRUSH_FONT, 'serif'],
+  LiSu: ['LiSu', '隶书', 'STLiti', '华文隶书', 'Libian SC', 'Baoli SC', BUNDLED_BRUSH_FONT, 'serif'],
+  SimLi: ['SimLi', '隶书', 'LiSu', 'STLiti', '华文隶书', 'Libian SC', 'Baoli SC', BUNDLED_BRUSH_FONT, 'serif'],
   SimSun: ['SimSun', '宋体', 'Songti SC', 'serif'],
   SimHei: ['SimHei', '黑体', 'Heiti SC', 'sans-serif'],
   KaiTi: ['KaiTi', '楷体', 'Kaiti SC', 'STKaiti', 'serif'],
@@ -140,6 +148,7 @@ export function getFontDisplayName(fontName: string): string {
     'FZXiaoZhuanTi-S13T': '方正小篆体',
     'FZXiaoBiaoSong-B05S': '方正小标宋简体',
     'FZXBSJW--GB1-0': '方正小标宋简体',
+    'MaShanZheng': '马善政楷书 (内置)',
     'HYLiShuJ': '汉仪隶书',
     'HYZhongLiShuJ': '汉仪中隶书',
     'HYYanKaiW': '汉仪颜楷',
@@ -216,6 +225,7 @@ export function getRecommendedStampFonts(): string[] {
     'Kaiti SC',
     'STKaiti',
     'FangSong',
+    'MaShanZheng',
     'LiSu',
     'STLiti',
     'Arial'
@@ -226,7 +236,7 @@ export function getFontCategory(fontName: string): FontCategory {
   const canonicalName = getCanonicalFontName(fontName)
   const displayName = getFontDisplayName(canonicalName)
   const lowerName = `${canonicalName} ${displayName}`.toLowerCase()
-  if (/lisu|liti|xingkai|xinwei|zhuan|shuti|yaoti|隶书|行楷|新魏|篆|舒体|姚体/i.test(`${canonicalName} ${displayName}`)) return 'stamp'
+  if (/mashanzheng|马善政|lisu|liti|xingkai|xinwei|zhuan|shuti|yaoti|隶书|行楷|新魏|篆|舒体|姚体/i.test(`${canonicalName} ${displayName}`)) return 'stamp'
   if (/song|simsun|serif|ming/i.test(lowerName)) return 'song'
   if (/hei|sans|yahei|pingfang|dengxian|helvetica|arial/i.test(lowerName)) return 'hei'
   if (/kai|fangsong|fang/i.test(lowerName)) return 'kai'
@@ -268,6 +278,9 @@ export function groupFontsByCategory(fonts: string[]): Array<{ category: FontCat
 // 获取常用中文字体列表（包含GB2312等国标字体）
 function getChineseFonts(): string[] {
   return [
+    // 内置开源字体（始终可用）
+    'MaShanZheng', // 马善政楷书 (SIL OFL 1.1)
+
     // GB2312 国标字体
     'SimSun', // 宋体 (GB2312)
     'SimHei', // 黑体 (GB2312)

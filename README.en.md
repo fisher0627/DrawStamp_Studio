@@ -173,7 +173,7 @@ No. Image extraction runs locally in the browser. DrawStamp Studio does not conf
 
 ### Why can fonts look different on another computer?
 
-Browsers can only use bundled fonts or fonts installed on the current operating system. The project bundles `STLiti`; other font availability depends on the device.
+Browsers can only use bundled fonts or fonts installed on the current operating system. The project bundles only the open-source Ma Shan Zheng font (SIL OFL 1.1). Commercial fonts such as STLiti are not distributed and are used only when installed locally; Lishu options fall back to Ma Shan Zheng otherwise.
 
 ### How do I contribute or report a bug?
 

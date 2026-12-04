@@ -1,5 +1,5 @@
 :root {
-  --stamp-font-liti: "DrawStamp-STLiti";
+  --stamp-font-brush: "DrawStamp-MaShanZheng";
   --studio-paper: #f4f5f1;
   --studio-paper-warm: #fbfaf6;
   --studio-panel: #fffefa;
@@ -26,8 +26,9 @@
 }
 
 @font-face {
-  font-family: "DrawStamp-STLiti";
-  src: url("./assets/fonts/STLiti.woff2") format("woff2");
+  /* Ma Shan Zheng, SIL Open Font License 1.1 (see assets/fonts/OFL-MaShanZheng.txt) */
+  font-family: "DrawStamp-MaShanZheng";
+  src: url("./assets/fonts/MaShanZheng-Regular.woff2") format("woff2");
   font-weight: 400;
   font-style: normal;
   font-display: swap;

@@ -4,6 +4,10 @@
 
 ## Unreleased
 
+- Replace the bundled commercial STLiti (华文隶书) font with the open-source Ma Shan Zheng font (SIL OFL 1.1); Lishu options now use locally installed fonts first and fall back to Ma Shan Zheng.
+- Remove the unused `rollup` dependency, upgrade `vue-i18n` to a stable release, and apply security fixes for production dependencies.
+- Ignore local work folders that may contain private documents.
+
 ## 0.8.1 - 2026-09-19
 
 - Load only the fonts selected in the document; remove unused startup font enumeration and wait for selected fonts before export.
