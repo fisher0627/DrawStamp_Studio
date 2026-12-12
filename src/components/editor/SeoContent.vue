@@ -19,6 +19,53 @@
       </div>
     </div>
 
+    <section id="stamp-demo" class="stamp-demo" aria-labelledby="demo-title">
+      <div class="demo-copy">
+        <span class="demo-label">{{ t('studio.seoContent.demo.label') }}</span>
+        <h2 id="demo-title">{{ t('studio.seoContent.demo.title') }}</h2>
+        <p id="demo-description">{{ t('studio.seoContent.demo.description') }}</p>
+        <button type="button" class="demo-play" aria-controls="demo-video" @click="toggleDemo">
+          <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true">
+            <path v-if="playing" d="M3 2h4v12H3zm6 0h4v12H9z" />
+            <path v-else d="M3 1.5 14 8 3 14.5z" />
+          </svg>
+          {{ playing ? t('studio.seoContent.demo.pause') : t('studio.seoContent.demo.play') }}
+        </button>
+      </div>
+      <div class="demo-player">
+        <button
+          v-if="!started"
+          type="button"
+          class="demo-poster"
+          :aria-label="t('studio.seoContent.demo.play')"
+          aria-controls="demo-video"
+          @click="toggleDemo"
+        >
+          <img src="/media/stamp-demo.webp" width="1152" height="648" loading="lazy" decoding="async" alt="" />
+          <span aria-hidden="true">▶　0:25</span>
+        </button>
+        <video
+          v-show="started"
+          id="demo-video"
+          ref="demo"
+          controls
+          playsinline
+          preload="none"
+          width="1920"
+          height="1080"
+          :src="started ? '/media/stamp-demo.mp4' : undefined"
+          aria-labelledby="demo-title"
+          aria-describedby="demo-description"
+          @play="playing = true"
+          @pause="playing = false"
+          @ended="playing = false"
+        >
+          <track v-if="started && locale === 'en'" kind="subtitles" srclang="en" label="English" src="/media/stamp-demo.en.vtt" default />
+          <a href="/media/stamp-demo.mp4">{{ t('studio.seoContent.demo.play') }}</a>
+        </video>
+      </div>
+    </section>
+
     <div class="seo-grid">
       <article>
         <span>01</span>
@@ -84,12 +131,30 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, nextTick, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { localizedPath } from '../../localizedRoutes'
 import seoPages from '../../seo-pages.json'
 
 const { t, locale } = useI18n()
+const demo = ref<HTMLVideoElement | null>(null)
+const playing = ref(false)
+const started = ref(false)
+
+async function toggleDemo() {
+  const video = demo.value
+  if (!video) return
+  if (video.paused) {
+    if (!started.value) {
+      started.value = true
+      await nextTick()
+    }
+    video.play().catch(() => video.focus())
+  } else {
+    video.pause()
+  }
+}
+
 const routePath = (path: string) => localizedPath(path, locale.value === 'zh' ? 'zh' : 'en')
 const guideKeys = ['extractTransparentStamp', 'roundSealTemplate', 'svgStampExport'] as const
 const guides = computed(() => guideKeys.map((key, index) => ({
@@ -223,6 +288,146 @@ const evidence = computed(() => locale.value === 'zh'
   background: rgba(255, 255, 255, 0.72);
   color: var(--studio-ink);
   font-size: 12px;
+}
+
+#stamp-demo {
+  scroll-margin-top: 24px;
+}
+
+.stamp-demo {
+  display: grid;
+  grid-template-columns: minmax(280px, 0.85fr) minmax(0, 1.35fr);
+  align-items: center;
+  gap: clamp(22px, 4vw, 64px);
+  margin-top: 24px;
+  padding: clamp(18px, 2.2vw, 32px);
+  border: 1px solid var(--studio-line);
+  border-radius: 14px;
+  background: #fffefa;
+}
+
+.demo-label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--studio-ui-red);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.demo-label::before {
+  content: '';
+  width: 24px;
+  height: 2px;
+  background: currentColor;
+}
+
+.demo-copy h2 {
+  margin-top: 14px;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+.demo-copy p {
+  max-width: 26em;
+  text-wrap: pretty;
+  color: #515d55;
+  font-size: 15px;
+}
+
+.demo-play {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  margin-top: 22px;
+  padding: 10px 20px;
+  background: var(--studio-ui-red);
+  color: white;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 650;
+  border: none;
+  border-radius: 9px;
+  cursor: pointer;
+}
+
+.demo-play:hover {
+  background: #852f29;
+}
+
+.demo-play:focus-visible,
+.demo-poster:focus-visible,
+.stamp-demo video:focus-visible {
+  outline: 3px solid var(--studio-tool-blue);
+  outline-offset: 4px;
+}
+
+.demo-player {
+  min-width: 0;
+}
+
+.demo-poster {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  cursor: pointer;
+}
+
+.demo-poster span {
+  position: absolute;
+  bottom: 3%;
+  right: 2%;
+  padding: 5px 10px;
+  color: white;
+  background: rgba(0, 0, 0, 0.75);
+  border-radius: 6px;
+  font: 600 13px/1.2 system-ui, sans-serif;
+}
+
+.demo-poster:hover span,
+.demo-poster:focus-visible span {
+  background: var(--studio-ui-red);
+}
+
+.demo-poster img,
+.stamp-demo video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  border-radius: 10px;
+  background: #102326;
+}
+
+@media (max-width: 820px) {
+  .stamp-demo {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    padding: 14px 10px 10px;
+  }
+
+  .demo-copy {
+    padding: 0 5px;
+  }
+
+  .demo-copy h2 {
+    margin-top: 9px;
+    font-size: 23px;
+  }
+
+  .demo-copy p {
+    max-width: none;
+    font-size: 14px;
+  }
+
+  .demo-play {
+    margin-top: 14px;
+  }
 }
 
 .seo-grid {

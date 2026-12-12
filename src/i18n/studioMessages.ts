@@ -118,6 +118,13 @@ export const studioMessages = {
       seoContent: {
         title: '在线电子印章生成与图片提取工具',
         intro: 'DrawStamp Studio 是一款免费的浏览器本地电子印章工作台，可创建圆章、椭圆章、合同专用章、财务专用章和发票专用章，也可从扫描件或照片中提取红色印章。',
+        demo: {
+          label: '功能演示 · 虚构样章',
+          title: '25 秒看懂怎么抠章',
+          description: '拖入图片，提取红色印迹，再导出透明 PNG。画面中的棋盘格表示透明区域。',
+          play: '播放演示',
+          pause: '暂停演示'
+        },
         featuresAria: '核心特性',
         features: {
           local: '本地处理',
@@ -326,6 +333,13 @@ export const studioMessages = {
       seoContent: {
         title: 'Online Stamp Maker and Image Extraction Tool',
         intro: 'DrawStamp Studio is a free, browser-local electronic stamp editor for creating round and oval stamps and extracting red stamp marks from scanned documents or photos.',
+        demo: {
+          label: 'Demo · English subtitles',
+          title: 'Extract a stamp in 25 seconds',
+          description: 'Import a sample image, isolate the red ink, and export a transparent PNG. The checkerboard shows where the paper was removed.',
+          play: 'Play demo',
+          pause: 'Pause demo'
+        },
         featuresAria: 'Core features',
         features: {
           local: 'Local processing',
