@@ -4,6 +4,20 @@
 
 ## Unreleased
 
+## 0.9.0 - 2026-12-12
+
+### Added
+
+- 在提取窗口直接下载透明 PNG，保留当前框选和修边结果。切换到白底预览不改变下载的透明通道，直接下载不会替换画布或改动草稿和撤销记录。
+- 官网新增 25 秒演示和「用样图试试」。点击后才加载视频或虚构样图，英文首页提供英文字幕。
+
+### Changed
+
+- 优先显示完整提取结果，突出框选提示，折叠高级调整和修边工具。窄屏可以在原图与结果间切换。
+- 「放到画布继续编辑」保留原有替换行为，并明确提示会替换当前内容。
+
+### Maintenance
+
 - Switch the Umami website ID in `index.html` to the project's own tracker (`VITE_UMAMI_WEBSITE_ID` can still override it at build time).
 - Replace the bundled commercial STLiti (华文隶书) font with the open-source Ma Shan Zheng font (SIL OFL 1.1); Lishu options now use locally installed fonts first and fall back to Ma Shan Zheng.
 - Remove the unused `rollup` dependency, upgrade `vue-i18n` to a stable release, and apply security fixes for production dependencies.

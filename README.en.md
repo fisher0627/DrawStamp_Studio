@@ -2,32 +2,32 @@
 
 [English](README.en.md) | [简体中文](README.md)
 
-DrawStamp Studio is a browser-local electronic stamp workspace for creating, extracting, editing, and exporting digital seal images. Core image processing stays in your browser and does not require a backend.
+DrawStamp Studio extracts red stamp marks from scans and photos and saves them as transparent PNGs. You can also start from a template, edit text and graphics on the canvas, and export PNG, SVG or JPEG. Image processing stays in your browser.
 
-[![Live Demo](https://img.shields.io/badge/Live-Demo-FF0015?style=for-the-badge)](https://wosp.cc.cd/)
-[![Cloudflare Pages](https://img.shields.io/badge/Cloudflare-Pages-F38020?style=for-the-badge&logo=cloudflare&logoColor=white)](https://wosp.cc.cd/)
-[![Version](https://img.shields.io/badge/Version-0.8.0-234c5c?style=for-the-badge)](CHANGELOG.md)
+[![Live Demo](https://img.shields.io/badge/Live-Demo-FF0015?style=for-the-badge)](https://wosp.cc.cd/en/)
+[![Cloudflare Pages](https://img.shields.io/badge/Cloudflare-Pages-F38020?style=for-the-badge&logo=cloudflare&logoColor=white)](https://wosp.cc.cd/en/)
+[![Version](https://img.shields.io/badge/Version-0.9.0-234c5c?style=for-the-badge)](CHANGELOG.md)
 [![Vue 3](https://img.shields.io/badge/Vue-3-42b883?style=for-the-badge&logo=vue.js&logoColor=white)](https://vuejs.org/)
 [![Vite](https://img.shields.io/badge/Vite-5-646cff?style=for-the-badge)](https://vitejs.dev/)
 [![License](https://img.shields.io/badge/License-Apache--2.0-334155?style=for-the-badge)](LICENSE)
 
-## Links
+## Try the sample stamp
 
-| Destination | URL |
-| --- | --- |
-| Live app | [https://wosp.cc.cd/](https://wosp.cc.cd/) |
-| GitHub repository | [fisher0627/DrawStamp_Studio](https://github.com/fisher0627/DrawStamp_Studio) |
-| Bug reports and requests | [GitHub Issues](https://github.com/fisher0627/DrawStamp_Studio/issues) |
+[Open the editor](https://wosp.cc.cd/en/) · [Open the extraction tool](https://wosp.cc.cd/en/?tool=extract) · [Watch the 25-second demo](https://wosp.cc.cd/media/stamp-demo.mp4) · [GitHub Releases](https://github.com/fisher0627/DrawStamp_Studio/releases)
 
-## What it does
+[![The fictional sample on paper and the extracted mark over a transparency checkerboard](public/media/stamp-demo.webp)](https://wosp.cc.cd/media/stamp-demo.mp4)
 
-DrawStamp Studio combines a template library, a canvas editor, browser-local image extraction, automatic local drafts, JSON template import/export, and PNG / SVG / JPEG downloads in one web interface.
+1. Choose **Try sample** below the editor to load the fictional stamp from the demo. Select **Play demo** on the English homepage for English subtitles. To use an image you have permission to process, open **Extract Stamp** in the toolbar and drop in your file.
+2. Check the full preview. Drag on the original to isolate one mark. Use **Advanced settings** to adjust color and noise, then **Retouch tools** to erase or restore details. A new crop or a change to the extraction settings resets brush edits.
+3. Choose **Download transparent PNG**. The PNG retains its transparency even when you preview it on white.
 
-Version `0.8.0` adds document undo/redo, crop and retouch tools, physical-size exports with DPI metadata, and a local stamp library with backup and restore. Core editing stays in the browser.
+In `0.9.0`, downloading directly leaves the current canvas, undo history and drafts untouched. Choose **Edit on canvas** only when you want to replace the current artwork and continue editing.
+
+[Report an issue](https://github.com/fisher0627/DrawStamp_Studio/issues) · [Changelog](CHANGELOG.md) · [Privacy](https://wosp.cc.cd/en/privacy)
 
 ## Guides
 
-- [Extract a transparent stamp from an image](https://wosp.cc.cd/en/extract-transparent-stamp): clean a background locally, review edges, and export transparent PNG, SVG, or JPEG files.
+- [Extract a transparent stamp from an image](https://wosp.cc.cd/en/extract-transparent-stamp): remove the background locally, review the edges, and download a transparent PNG.
 - [Round company seal template](https://wosp.cc.cd/en/round-company-seal-template): begin with a round or oval layout, then adjust text, borders, stars, and composition.
 - [Export an SVG stamp design](https://wosp.cc.cd/en/svg-stamp-export): choose between SVG, PNG, and JPEG for transparent previews and delivery; current SVG exports embed a PNG bitmap.
 
@@ -59,6 +59,13 @@ You are responsible for confirming that your use complies with the laws and auth
 - Chinese and English UI with browser-language detection, manual switching, and saved preference.
 - Localized titles, descriptions, Open Graph, Twitter Card, HTML language, and JSON-LD metadata.
 - Cloudflare Pages SPA fallback, sitemap, robots.txt, PWA icons, and security headers.
+
+## Editing and reuse
+
+- Undo or redo edits with Cmd/Ctrl+Z and Cmd/Ctrl+Shift+Z. A continuous drag counts as one step.
+- Save named designs in the local stamp library. Search, rename, duplicate, restore a deletion, or back up your work as JSON. A backup import adds copies. Clearing site data can remove saved designs.
+- For print, export from the canvas in millimeters at 72–1200 DPI. PNG and JPEG files include resolution metadata. Allow for 1 mm of padding on each side and check dimensions in the destination app before printing at 100%.
+- SVG files embed a PNG bitmap. Keep a JSON template or a library copy to edit individual elements later.
 
 ## Technology
 
@@ -151,11 +158,15 @@ The repository includes:
 
 ### Image extraction
 
-![Browser-local stamp extraction](public/readme-extractor.png)
+![Source selection, transparency preview and direct PNG download](public/readme-extractor.en.png)
 
 ### Export panel
 
 ![PNG SVG and JPEG export panel](public/readme-export.png)
+
+### Local stamp library
+
+![Local stamp library](public/readme-library.png)
 
 ### Canvas details
 
@@ -183,19 +194,6 @@ Open a [GitHub Issue](https://github.com/fisher0627/DrawStamp_Studio/issues) wit
 
 Apache-2.0. See [LICENSE](LICENSE).
 
-## Editing and reuse improvements (0.8.0)
-
-- Undo/redo for document changes, with Cmd/Ctrl Z and Cmd/Ctrl Shift Z. Continuous dragging is grouped into one step. Text inputs retain native text undo.
-- Crop the source image before extraction; erase, restore erased pixels, and undo brush strokes. New extraction settings reset retouch edits.
-- Export proportional stamp sizes in millimeters at 72–1200 integer DPI. PNG/JPEG contain resolution metadata, SVG contains physical dimensions. Output includes scaled 1 mm edge padding on each side. Print at 100% with Fit to page disabled; verify sizing in the destination application.
-- Save named stamps and thumbnails in an IndexedDB library, with search, rename, duplicate, undo delete, and JSON backup/import. Import adds copies and never overwrites existing work. Library data stays in the current browser and origin.
-- Current SVG exports wrap a PNG bitmap; they are not lossless vectors. Keep JSON templates for editing.
-- Run `npm test` for image resolution metadata regression checks.
-
-### Local stamp library
-
-![Local stamp library](public/readme-library.png)
-
-### SEO and measurement
+## SEO and measurement
 
 Stamp fonts load on demand. The [extraction guide](https://wosp.cc.cd/en/extract-transparent-stamp) includes downloadable synthetic examples and direct tool links. Production uses Umami to track privacy-scoped product completion events; see [measurement definitions](docs/seo-measurement.md).

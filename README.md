@@ -2,33 +2,30 @@
 
 [简体中文](README.md) | [English](README.en.md)
 
-一个可以直接在线使用的电子印章工作台，支持印章生成、图片提取、画布编辑、模板管理和多格式导出。核心处理都在浏览器本地完成，不依赖后端接口。
-
-A browser-local electronic stamp editor for generating, extracting, editing and exporting digital seals.
+DrawStamp Studio 可以从扫描件或照片中提取红色印迹，直接下载透明 PNG。也可以从模板开始，在画布上调整文字、图案和尺寸，再导出 PNG、SVG 或 JPEG。图片处理在浏览器本地完成。
 
 [![Live Demo](https://img.shields.io/badge/Live-Demo-FF0015?style=for-the-badge)](https://wosp.cc.cd/)
 [![Cloudflare Pages](https://img.shields.io/badge/Cloudflare-Pages-F38020?style=for-the-badge&logo=cloudflare&logoColor=white)](https://wosp.cc.cd/)
-[![Version](https://img.shields.io/badge/Version-0.8.0-234c5c?style=for-the-badge)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/Version-0.9.0-234c5c?style=for-the-badge)](CHANGELOG.md)
 [![Vue 3](https://img.shields.io/badge/Vue-3-42b883?style=for-the-badge&logo=vue.js&logoColor=white)](https://vuejs.org/)
 [![Vite](https://img.shields.io/badge/Vite-5-646cff?style=for-the-badge&logo=vite&logoColor=white)](https://vitejs.dev/)
 [![License](https://img.shields.io/badge/License-Apache--2.0-334155?style=for-the-badge)](LICENSE)
 
-## 官方入口
+## 用演示样章试一次
 
-| 入口 | 地址 |
-| --- | --- |
-| 在线使用 | [https://wosp.cc.cd/](https://wosp.cc.cd/) |
-| GitHub 仓库 | [https://github.com/fisher0627/DrawStamp_Studio](https://github.com/fisher0627/DrawStamp_Studio) |
-| 问题反馈 | [GitHub Issues](https://github.com/fisher0627/DrawStamp_Studio/issues) |
+[打开官网](https://wosp.cc.cd/) · [直接打开提取工具](https://wosp.cc.cd/?tool=extract) · [观看 25 秒演示](https://wosp.cc.cd/media/stamp-demo.mp4) · [GitHub Releases](https://github.com/fisher0627/DrawStamp_Studio/releases)
 
-## 项目说明
+[![演示样章提取前后对比，左侧为纸纹原图，右侧棋盘格表示透明背景](public/media/stamp-demo.webp)](https://wosp.cc.cd/media/stamp-demo.mp4)
 
-DrawStamp Studio 已经从单纯的印章绘制工具，整理成一个完整的在线编辑器：支持常用模板、纸感专业画布、字体选择、图片提取印章、本地自动草稿、模板导入导出，以及 PNG / SVG / JPEG 多格式下载。
+1. 在首页编辑器下方点 **用样图试试**，载入视频里的虚构样章。使用自己的图片时，点工具栏的 **提取印章**，拖入或选择已获授权的图片。
+2. 先查看完整结果。如果画面里还有其他红色内容，在原图上拖动框选。展开 **高级调整** 可调节保留范围、杂点清理和输出颜色。最后用 **修边工具** 擦除或恢复细节，重新框选或调整提取参数会重置修边。
+3. 点 **下载透明 PNG**。即使预览切换为白底，下载的 PNG 也保留透明背景。
 
-当前版本 `0.8.0` 新增完整撤销／重做、提取框选与修边、按毫米和 DPI 导出，以及可备份的本地印章库。所有核心操作仍在浏览器本地完成。
+从 `0.9.0` 起，可以在提取窗口直接下载，不会改动当前画布、撤销记录或草稿。需要继续排版时，选择 **放到画布继续编辑**，这一步会替换当前画布内容。
 
-相关文档：
+## 项目链接
 
+- [问题反馈](https://github.com/fisher0627/DrawStamp_Studio/issues)
 - [贡献指南](CONTRIBUTING.md)
 - [版本记录](CHANGELOG.md)
 - [关于项目](https://wosp.cc.cd/about)
@@ -38,7 +35,7 @@ DrawStamp Studio 已经从单纯的印章绘制工具，整理成一个完整的
 
 ## 实用指南
 
-- [从图片提取透明印章](https://wosp.cc.cd/extract-transparent-stamp)：在浏览器本地清理背景、检查边缘，并导出透明 PNG、SVG 或 JPEG。
+- [从图片提取透明印章](https://wosp.cc.cd/extract-transparent-stamp)：在浏览器本地清理背景、检查边缘，并直接下载透明 PNG。
 - [圆形印章模板](https://wosp.cc.cd/round-company-seal-template)：从基础圆形或椭圆形样式调整文字、边框、五角星与布局。
 - [SVG 印章导出](https://wosp.cc.cd/svg-stamp-export)：了解 SVG、PNG、JPEG 的适用场景，并了解当前 SVG 内嵌 PNG 位图的限制。
 
@@ -201,7 +198,7 @@ src/components/editor/StampExtractor.vue
 src/utils/extractStampImage.ts
 ```
 
-该功能支持拖拽上传，自动提取红色印章区域，并输出透明背景图片。
+支持拖入图片、本地提取、框选、修边和直接下载透明 PNG。
 
 ### 绘制核心
 
@@ -214,7 +211,7 @@ src/utils/Draw*.ts
 
 画布中的边框、公司名称、印章类型、编码、税号、内圈、五角星、图片、SVG、防伪纹路、毛边和做旧效果都通过这些模块绘制。
 
-## 使用建议
+## 在画布上设计印章
 
 1. 先从左侧常用模板选择接近需求的印章类型。
 2. 在左侧元素列表选择要编辑的对象。
@@ -230,7 +227,7 @@ src/utils/Draw*.ts
 
 ### 图片提取印章
 
-![图片提取印章](public/readme-extractor.png)
+![原图框选、透明预览和直接下载按钮](public/readme-extractor.png)
 
 ### 导出面板
 
@@ -248,7 +245,7 @@ src/utils/Draw*.ts
 
 - 合同章、公章、财务章、发票章等常用模板可以直接从左侧模板库开始。
 - 圆章、椭圆章、编码、中间文字、内圈、五角星、毛边、防伪纹路都可以按需启用和调整。
-- 扫描件或截图中的红色印章可以在图片提取弹窗里本地处理，再替换到画布继续编辑。
+- 只需要透明图片时，在提取窗口直接下载。需要设置打印尺寸时，先放到画布，再从导出面板设置毫米和 DPI。
 - 导出时可以选择 PNG / SVG / JPEG、透明或白底、1x 到 4x 倍率和自定义文件名。
 
 ## 常见问题
