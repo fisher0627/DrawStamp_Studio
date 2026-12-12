@@ -1,6 +1,6 @@
 <template>
   <div class="cropper">
-    <p>{{ tr('在原图上拖动框选印章，再进行提取。', 'Drag around the stamp to extract only that area.') }}</p>
+    <p>{{ tr('拖动框选印章，只提取框内区域。', 'Drag around the stamp to extract only that area.') }}</p>
     <canvas ref="canvas" aria-label="框选印章 / Select stamp area" @pointerdown="start" @pointermove="move" @pointerup="end" @pointercancel="cancel" />
     <button type="button" @click="reset">{{ tr('使用整张图片', 'Use full image') }}</button>
   </div>
@@ -34,8 +34,8 @@ watch(() => props.source, async source => {
   try { await next.decode() } catch { return }
   if (request !== revision || !canvas.value) return
   image = next; anchor = null; box = undefined
-  const scale = Math.min(1, 900 / next.naturalWidth)
-  canvas.value.width = Math.round(next.naturalWidth * scale); canvas.value.height = Math.round(next.naturalHeight * scale)
+  const scale = Math.min(1, 900 / Math.max(next.naturalWidth, next.naturalHeight))
+  canvas.value.width = Math.max(1, Math.round(next.naturalWidth * scale)); canvas.value.height = Math.max(1, Math.round(next.naturalHeight * scale))
   paint()
 }, { immediate: true, flush: 'post' })
 const point = (event: PointerEvent) => {
@@ -59,5 +59,33 @@ const reset = () => { box = undefined; paint(); emit('crop', undefined) }
 onUnmounted(() => { revision++; image = null })
 </script>
 <style scoped>
-.cropper { text-align:center } p { font-size:12px; color:#64748b } canvas { display:block; max-width:100%; max-height:300px; margin:8px auto; touch-action:none; cursor:crosshair } button { border:1px solid #ccd5df; border-radius:6px; background:white; padding:6px 10px; cursor:pointer }
+.cropper { text-align: center; padding: 10px; }
+p {
+  margin: 0 0 10px;
+  border-radius: 6px;
+  padding: 9px;
+  background: var(--studio-tool-blue-soft);
+  color: var(--studio-tool-blue);
+  font-size: 14px;
+  font-weight: 700;
+}
+canvas {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: clamp(100px, 38dvh, 340px);
+  margin: 8px auto;
+  border-radius: 0;
+  touch-action: none;
+  cursor: crosshair;
+}
+button {
+  min-height: 40px;
+  border: 1px solid var(--studio-line);
+  border-radius: 6px;
+  background: white;
+  padding: 6px 10px;
+  cursor: pointer;
+}
 </style>

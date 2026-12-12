@@ -1,17 +1,32 @@
 <template>
-  <div class="extractor-overlay" @click.self="close">
-    <section class="extractor-dialog" :aria-label="t('studio.extractor.aria')">
+  <dialog
+    ref="dialog"
+    class="extractor-overlay"
+    :aria-label="t('studio.extractor.aria')"
+    @click.stop="onDialogClick"
+    @cancel.prevent="close"
+    @keydown.stop
+    @change.stop
+    @pointerdown.stop
+    @pointerup.stop
+    @pointercancel.stop
+  >
+    <section class="extractor-dialog">
       <header class="extractor-header">
         <div>
           <h2>{{ t('studio.extractor.title') }}</h2>
         </div>
-        <button type="button" class="extractor-close" @click="close" :title="t('studio.extractor.close')">×</button>
+        <button type="button" class="extractor-close" autofocus :aria-label="t('studio.extractor.close')" @click="close" :title="t('studio.extractor.close')">×</button>
       </header>
 
-      <div class="extractor-body">
+      <div ref="body" class="extractor-body" :class="{ loaded: selectedFile || loadingSample }">
         <div class="extractor-upload">
           <label
             class="drop-zone"
+            tabindex="0"
+            role="button"
+            @keydown.enter.prevent="triggerUpload"
+            @keydown.space.prevent="triggerUpload"
             :class="{ filled: sourceUrl, dragging: isDraggingOver }"
             @dragenter.prevent="handleDragEnter"
             @dragover.prevent="handleDragOver"
@@ -25,96 +40,119 @@
             <span class="drop-hint">{{ t('studio.extractor.dropHint') }}</span>
           </label>
 
-          <div class="source-card">
+          <div v-if="sourceUrl" ref="sourcePanel" class="source-card" tabindex="-1">
             <div class="preview-title">
               <span>{{ t('studio.extractor.sourcePreview') }}</span>
               <small>{{ sourceSize || t('studio.extractor.waitingUpload') }}</small>
             </div>
-            <div :class="{ empty: !sourceUrl }">
-              <ImageCropper v-if="sourceUrl" :source="sourceUrl" @crop="changeCrop" />
-              <span v-else>{{ t('studio.extractor.sourcePlaceholder') }}</span>
-            </div>
+            <ImageCropper :key="sourceUrl" :source="sourceUrl" @crop="changeCrop" />
+            <button type="button" class="mobile-jump" @click="focusResult">
+              {{ t('studio.extractor.viewResult') }}
+            </button>
           </div>
         </div>
 
         <div class="extractor-controls">
-          <section class="settings-card">
-            <div class="settings-title">
-              <span>{{ t('studio.extractor.parameters') }}</span>
-              <small>{{ selectedFile ? t('studio.extractor.autoPreviewed') : t('studio.extractor.tuneAfterUpload') }}</small>
-            </div>
-
-            <div class="control-row">
-              <label>
-                <span>{{ t('studio.extractor.retainRange') }}</span>
-                <strong>{{ threshold }}</strong>
-              </label>
-              <input v-model.number="threshold" type="range" min="0" max="100" step="1" @input="scheduleProcess" />
-            </div>
-
-            <div class="control-row">
-              <label>
-                <span>{{ t('studio.extractor.cleanup') }}</span>
-                <strong>{{ cleanup }}</strong>
-              </label>
-              <input v-model.number="cleanup" type="range" min="0" max="4" step="1" @input="scheduleProcess" />
-            </div>
-
-            <label class="color-row">
-              <span>{{ t('studio.extractor.outputColor') }}</span>
-              <input v-model="targetColor" type="color" @input="scheduleProcess" />
-            </label>
-          </section>
-
-          <div class="toggle-grid">
-            <label>
-              <input v-model="transparentBackground" type="checkbox" />
-              <span>{{ t('studio.extractor.transparent') }}</span>
-            </label>
-            <label>
-              <input v-model="edgeEnhance" type="checkbox" @change="scheduleProcess" />
-              <span>{{ t('studio.extractor.enhance') }}</span>
-            </label>
-            <label>
-              <input v-model="preserveShading" type="checkbox" @change="scheduleProcess" />
-              <span>{{ t('studio.extractor.preserveTones') }}</span>
-            </label>
-          </div>
-
-          <div class="result-panel" :class="{ empty: !resultUrl }">
+          <div ref="resultPanel" class="result-panel" role="region" :aria-label="t('studio.extractor.resultTitle')" tabindex="-1" :aria-busy="isProcessing || loadingSample">
             <div class="preview-title">
               <span>{{ t('studio.extractor.resultTitle') }}</span>
-              <div class="preview-actions">
-                <small>{{ resultMeta || t('studio.extractor.live') }}</small>
-                <button type="button" @click="triggerUpload">{{ t('studio.extractor.reupload') }}</button>
-                <button type="button" :disabled="!resultUrl" @click="clearResult">{{ t('studio.extractor.clear') }}</button>
-              </div>
+              <small v-if="resultUrl">{{ isProcessing ? t('studio.extractor.processing') : resultMeta }}</small>
             </div>
             <div class="result-preview">
-              <ExtractRetouch v-if="resultUrl" :key="retouchRevision" :source="resultUrl" :white="!transparentBackground" @update="retouchedUrl = $event" />
-              <span v-else>{{ statusText }}</span>
+              <ExtractRetouch
+                v-if="resultUrl"
+                :key="retouchRevision"
+                :source="resultUrl"
+                :white="!transparentBackground"
+                @update="retouchedUrl = $event"
+                @error="previewFailed"
+              />
+              <div v-else class="empty-result" role="status">
+                {{ statusText }}
+                <button v-if="sampleFailed" type="button" class="extractor-secondary" @click="loadSample">
+                  {{ t('studio.extractor.retry') }}
+                </button>
+              </div>
+            </div>
+            <div v-if="resultUrl" class="download-row">
+              <button type="button" class="extractor-primary" :disabled="!canUseResult" @click="downloadPng">
+                {{ t('studio.extractor.download') }}
+              </button>
+              <p role="status">{{ downloadError || t('studio.extractor.downloadHint') }}</p>
             </div>
           </div>
+          <div v-if="selectedFile" class="preview-actions">
+            <button type="button" class="mobile-jump" @click="sourcePanel?.focus()">{{ t('studio.extractor.crop') }}</button>
+            <button type="button" @click="triggerUpload">{{ t('studio.extractor.reupload') }}</button>
+            <button type="button" :disabled="!resultUrl" @click="clearResult">{{ t('studio.extractor.clear') }}</button>
+          </div>
+
+          <details v-if="selectedFile" class="advanced" @toggle="revealSettings">
+            <summary>{{ t('studio.extractor.advanced') }}</summary>
+            <section class="settings-card">
+              <div class="settings-title">
+                <span>{{ t('studio.extractor.parameters') }}</span>
+                <small v-if="resultUrl">{{ isProcessing ? t('studio.extractor.processing') : resultUrl ? t('studio.extractor.autoPreviewed') : '' }}</small>
+              </div>
+
+              <div class="control-row">
+                <label for="extract-threshold">
+                  <span>{{ t('studio.extractor.retainRange') }}</span>
+                  <strong>{{ threshold }}</strong>
+                </label>
+                <input id="extract-threshold" v-model.number="threshold" type="range" min="0" max="100" step="1" @input="scheduleProcess" />
+              </div>
+
+              <div class="control-row">
+                <label for="extract-cleanup">
+                  <span>{{ t('studio.extractor.cleanup') }}</span>
+                  <strong>{{ cleanup }}</strong>
+                </label>
+                <input id="extract-cleanup" v-model.number="cleanup" type="range" min="0" max="4" step="1" @input="scheduleProcess" />
+              </div>
+
+              <label class="color-row">
+                <span>{{ t('studio.extractor.outputColor') }}</span>
+                <input v-model="targetColor" type="color" @input="scheduleProcess" />
+              </label>
+            </section>
+
+            <div class="toggle-grid">
+              <label>
+                <input v-model="transparentBackground" type="checkbox" />
+                <span>{{ t('studio.extractor.transparent') }}</span>
+              </label>
+              <label>
+                <input v-model="edgeEnhance" type="checkbox" @change="scheduleProcess" />
+                <span>{{ t('studio.extractor.enhance') }}</span>
+              </label>
+              <label>
+                <input v-model="preserveShading" type="checkbox" @change="scheduleProcess" />
+                <span>{{ t('studio.extractor.preserveTones') }}</span>
+              </label>
+            </div>
+          </details>
         </div>
       </div>
 
       <footer class="extractor-footer">
-        <p>{{ helperText }}</p>
+        <p id="replace-message">{{ t('studio.extractor.replaceHint') }}</p>
         <div>
           <button type="button" class="extractor-secondary" @click="close">{{ t('studio.extractor.cancel') }}</button>
-          <button type="button" class="extractor-primary" :disabled="!resultUrl || isProcessing || !retouchedUrl" @click="addToCanvas">
+          <button type="button" class="extractor-secondary edit-canvas" aria-describedby="replace-message" :disabled="!canUseResult" @click="addToCanvas">
             {{ t('studio.extractor.replaceCanvas') }}
           </button>
         </div>
       </footer>
     </section>
-  </div>
+  </dialog>
 </template>
 
 <script setup lang="ts">
-import { computed, onUnmounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { extractStampFromFile, type ExtractStampResult } from '../../utils/extractStampImage'
+import { downloadStampImage } from '../../utils/exportImage'
 import ImageCropper from './ImageCropper.vue'
 import ExtractRetouch from './ExtractRetouch.vue'
 import type { StampCrop } from '../../utils/extractStampImage'
@@ -122,6 +160,7 @@ import { DEFAULT_STAMP_RED } from '../../Constants'
 
 const props = defineProps<{
   primaryColor: string
+  sample?: boolean
 }>()
 
 const { t } = useI18n()
@@ -131,6 +170,14 @@ const emit = defineEmits<{
   (e: 'add-image', payload: ExtractStampResult): void
 }>()
 
+const dialog = ref<HTMLDialogElement>()
+const body = ref<HTMLElement>()
+const sourcePanel = ref<HTMLElement>()
+const resultPanel = ref<HTMLElement>()
+const loadingSample = ref(false)
+const sampleFailed = ref(false)
+const downloadError = ref('')
+let sampleRequest: AbortController | undefined
 const selectedFile = ref<File | null>(null)
 const uploadInput = ref<HTMLInputElement | null>(null)
 const sourceUrl = ref('')
@@ -173,15 +220,41 @@ const resultMeta = computed(() => {
 })
 
 const statusText = computed(() => {
+  if (loadingSample.value) return t('studio.extractor.sampleLoading')
+  if (sampleFailed.value) return t('studio.extractor.sampleFailed')
   if (isProcessing.value) return t('studio.extractor.processing')
   if (errorMessage.value) return errorMessage.value
   return t('studio.extractor.readyHint')
 })
 
-const helperText = computed(() => {
-  if (errorMessage.value) return t('studio.extractor.errorHint')
-  return t('studio.extractor.replaceHint')
-})
+const canUseResult = computed(() => !!resultUrl.value && !!retouchedUrl.value && !isProcessing.value)
+
+const focusResult = () => {
+  if (body.value) body.value.scrollTop = 0
+  resultPanel.value?.focus({ preventScroll: true })
+}
+
+const revealSettings = (event: Event) => {
+  const details = event.currentTarget as HTMLDetailsElement
+  if (details.open) details.scrollIntoView({ block: 'nearest' })
+}
+
+const downloadPng = async () => {
+  if (!canUseResult.value) return
+  downloadError.value = ''
+  try {
+    // Only addToCanvas may composite onto white. Retouch publishes transparent pixels.
+    const name = selectedFile.value?.name.replace(/\.[^.]+$/, '') || 'stamp'
+    await downloadStampImage(retouchedUrl.value, 'png', name + '-transparent')
+  } catch {
+    downloadError.value = t('studio.extractor.downloadFailed')
+  }
+}
+
+const previewFailed = () => {
+  clearResult()
+  errorMessage.value = t('studio.extractor.failed')
+}
 
 watch(
   () => props.primaryColor,
@@ -194,6 +267,8 @@ watch(
 
 const cleanupResources = () => {
   isDisposed = true
+  sampleRequest?.abort()
+  dialog.value?.close()
   window.clearTimeout(processTimer)
   processTimer = 0
   if (sourceUrl.value) {
@@ -202,15 +277,17 @@ const cleanupResources = () => {
   }
 }
 
-const close = () => {
-  cleanupResources()
-  emit('close')
+const close = () => emit('close')
+
+const onDialogClick = (event: MouseEvent) => {
+  if (event.target === dialog.value) close()
 }
 
 const process = async () => {
   if (!selectedFile.value || isDisposed) return
 
   const revision = ++processRevision
+  downloadError.value = ''
   isProcessing.value = true
   errorMessage.value = ''
   retouchedUrl.value = ''
@@ -242,7 +319,7 @@ const process = async () => {
 }
 
 const scheduleProcess = () => {
-  if (isDisposed) return
+  if (isDisposed || !selectedFile.value) return
   processRevision++
   isProcessing.value = true
   window.clearTimeout(processTimer)
@@ -251,44 +328,67 @@ const scheduleProcess = () => {
   }, 180)
 }
 
-const readSourceSize = async (file: File) => {
-  const bitmap = await createImageBitmap(file)
-  sourceWidth.value = bitmap.width
-  sourceHeight.value = bitmap.height
-  bitmap.close()
+const cancelSample = () => {
+  sampleRequest?.abort()
+  sampleRequest = undefined
+  loadingSample.value = false
+  sampleFailed.value = false
 }
 
 const applyFile = async (file: File) => {
+  cancelSample()
+  clearResult()
   if (!file.type.startsWith('image/')) {
-    result.value = null
     errorMessage.value = t('studio.extractor.chooseImage')
     return
   }
 
-  if (!file) return
-
-  processRevision++
-  window.clearTimeout(processTimer)
+  const revision = processRevision
+  isProcessing.value = true
   crop.value = undefined
-  retouchedUrl.value = ''
   selectedFile.value = file
-  result.value = null
-  errorMessage.value = ''
-
-  if (sourceUrl.value) {
-    URL.revokeObjectURL(sourceUrl.value)
-  }
+  if (sourceUrl.value) URL.revokeObjectURL(sourceUrl.value)
   sourceUrl.value = URL.createObjectURL(file)
-
+  sourceWidth.value = sourceHeight.value = 0
   try {
-    await readSourceSize(file)
+    const bitmap = await createImageBitmap(file)
+    if (revision === processRevision && !isDisposed) {
+      sourceWidth.value = bitmap.width
+      sourceHeight.value = bitmap.height
+    }
+    bitmap.close()
   } catch {
-    sourceWidth.value = 0
-    sourceHeight.value = 0
+    // Let the extractor report a localized decoding error.
   }
-
+  if (revision !== processRevision || isDisposed) return
+  focusResult()
   await process()
 }
+
+const loadSample = async () => {
+  cancelSample()
+  const request = new AbortController()
+  sampleRequest = request
+  loadingSample.value = true
+  try {
+    const response = await fetch('/media/stamp-sample.webp', { signal: request.signal })
+    if (!response.ok) throw new Error('Sample unavailable')
+    const blob = await response.blob()
+    if (request.signal.aborted || isDisposed) return
+    if (blob.type !== 'image/webp') throw new Error('Invalid sample')
+    sampleRequest = undefined
+    await applyFile(new File([blob], t('studio.extractor.sampleName'), { type: blob.type }))
+  } catch {
+    if (request.signal.aborted || isDisposed) return
+    loadingSample.value = false
+    sampleFailed.value = true
+  }
+}
+
+onMounted(() => {
+  dialog.value?.showModal()
+  if (props.sample) void loadSample()
+})
 
 const handleFileChange = async (event: Event) => {
   const input = event.target as HTMLInputElement
@@ -332,7 +432,8 @@ const handleDrop = async (event: DragEvent) => {
   isDraggingOver.value = false
   const file = Array.from(event.dataTransfer?.files || []).find(item => item.type.startsWith('image/'))
   if (!file) {
-    result.value = null
+    cancelSample()
+    clearResult()
     errorMessage.value = t('studio.extractor.noImage')
     return
   }
@@ -343,8 +444,9 @@ const addToCanvas = async () => {
   if (!result.value || isProcessing.value || !retouchedUrl.value) return
   let dataUrl = retouchedUrl.value
   if (!transparentBackground.value) {
+    const revision = processRevision
     const image = new Image(); image.src = dataUrl; await image.decode()
-    if (isDisposed) return
+    if (isDisposed || revision !== processRevision || !result.value || retouchedUrl.value !== dataUrl) return
     const canvas = document.createElement('canvas'); canvas.width = image.naturalWidth; canvas.height = image.naturalHeight
     const ctx = canvas.getContext('2d')!
     ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, canvas.width, canvas.height); ctx.drawImage(image, 0, 0)
@@ -354,29 +456,40 @@ const addToCanvas = async () => {
   close()
 }
 
-onUnmounted(cleanupResources)
+onBeforeUnmount(cleanupResources)
 </script>
 
 <style scoped>
-.drop-zone.filled { min-height: 76px; padding: 12px; }
-.drop-zone.filled .drop-mark, .drop-zone.filled .drop-hint { display: none; }
-.result-preview:has(.retouch) { background: var(--studio-panel); }
+.drop-zone.filled { min-height: 54px; padding: 10px; }
+.drop-zone.filled small, .drop-zone.filled .drop-mark, .drop-zone.filled .drop-hint { display: none; }
+:global(body:has(.extractor-overlay[open])) { overflow: hidden; }
+.extractor-overlay::backdrop { background: rgba(32, 37, 34, 0.48); backdrop-filter: blur(6px); }
+.extractor-overlay, .extractor-overlay * { box-sizing: border-box; }
+.extractor-overlay :focus-visible { outline: 2px solid var(--studio-tool-blue); outline-offset: 2px; }
+.extractor-overlay [tabindex="-1"]:focus { outline: none; }
 
-.extractor-overlay {
+.extractor-overlay[open] {
   position: fixed;
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  color: var(--studio-ink);
+  overflow: hidden;
   inset: 0;
   z-index: 2300;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 24px;
-  background: rgba(32, 37, 34, 0.48);
-  backdrop-filter: blur(6px);
+  padding: 12px;
 }
 
 .extractor-dialog {
   width: min(1080px, 96vw);
-  max-height: min(780px, 92vh);
+  max-height: min(850px, 100%);
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -392,7 +505,7 @@ onUnmounted(cleanupResources)
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 15px 18px;
+  padding: 10px 18px;
   background: var(--studio-panel);
 }
 
@@ -417,9 +530,9 @@ onUnmounted(cleanupResources)
 }
 
 .extractor-close {
-  width: 32px;
-  min-width: 32px;
-  height: 32px;
+  width: 40px;
+  min-width: 40px;
+  height: 40px;
   padding: 0;
   border: 0;
   border-radius: 999px;
@@ -443,7 +556,9 @@ onUnmounted(cleanupResources)
 
 .extractor-body {
   display: grid;
-  grid-template-columns: minmax(420px, 1.1fr) minmax(340px, 0.9fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  overscroll-behavior: contain;
   gap: 16px;
   min-height: 0;
   padding: 16px;
@@ -459,7 +574,7 @@ onUnmounted(cleanupResources)
 }
 
 .drop-zone {
-  min-height: 196px;
+  min-height: 236px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -553,15 +668,16 @@ onUnmounted(cleanupResources)
 }
 
 .preview-actions {
-  display: inline-flex;
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 7px;
   min-width: 0;
 }
 
 .preview-actions button {
-  min-height: 24px;
-  padding: 3px 8px;
+  min-height: 38px;
+  padding: 5px 10px;
   border: 1px solid var(--studio-line-hair);
   border-radius: 7px;
   background: var(--studio-panel);
@@ -582,31 +698,26 @@ onUnmounted(cleanupResources)
   background: #f4f6f8;
 }
 
-.source-preview {
-  min-height: 238px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 12px;
-  background:
-    linear-gradient(rgba(191, 200, 187, 0.3) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(191, 200, 187, 0.3) 1px, transparent 1px);
-  background-color: #f4f5f1;
-  background-size: 24px 24px;
-  color: var(--studio-muted);
-  font-size: 13px;
+.advanced {
+  background: var(--studio-panel);
+  border: 1px solid var(--studio-line);
+  border-radius: 10px;
 }
-
-.source-preview.empty {
-  background: #f8fafc;
+.advanced summary {
+  cursor: pointer;
+  padding: 13px;
+  font-size: 14px;
+  font-weight: 700;
 }
-
-.source-preview img {
-  width: 100%;
-  max-height: 360px;
-  display: block;
-  object-fit: contain;
-}
+.preview-title { flex-wrap: wrap; gap: 4px 12px; }
+.preview-title small { font-weight: 400; }
+.mobile-jump { display: none; }
+.download-row { padding: 0 12px 12px; }
+.download-row button { width: 100%; font-size: 15px; min-height: 44px; }
+.download-row p { font-size: 12px; margin: 7px 0 0; text-align: center; color: #52605b; }
+.edit-canvas { color: var(--studio-tool-blue); }
+.extractor-secondary:disabled { opacity: .55; cursor: not-allowed; }
+.extractor-footer div { flex-shrink: 0; }
 
 .settings-card,
 .toggle-grid label {
@@ -691,33 +802,20 @@ onUnmounted(cleanupResources)
 }
 
 .result-preview {
-  min-height: 300px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 14px;
-  background:
-    linear-gradient(45deg, #f0f2f5 25%, transparent 25%),
-    linear-gradient(-45deg, #f0f2f5 25%, transparent 25%),
-    linear-gradient(45deg, transparent 75%, #f0f2f5 75%),
-    linear-gradient(-45deg, transparent 75%, #f0f2f5 75%);
-  background-color: #ffffff;
-  background-position: 0 0, 0 10px, 10px -10px, -10px 0;
-  background-size: 20px 20px;
-  color: #7a8495;
+  padding: 10px 12px 0;
+  color: var(--studio-ink);
   font-size: 13px;
 }
 
-.result-preview img {
-  max-width: 100%;
-  max-height: 360px;
-  object-fit: contain;
+.empty-result {
+  min-height: 184px;
+  padding: 18px;
+  display: grid;
+  place-content: center;
+  gap: 14px;
+  text-align: center;
+  color: #52605b;
 }
-
-.result-panel.empty .result-preview {
-  background: #f8fafc;
-}
-
 .extractor-footer {
   border-top: 1px solid var(--studio-line);
 }
@@ -734,7 +832,7 @@ onUnmounted(cleanupResources)
 
 .extractor-secondary,
 .extractor-primary {
-  min-height: 34px;
+  min-height: 42px;
   padding: 7px 13px;
   border-radius: 7px;
   cursor: pointer;
@@ -776,22 +874,50 @@ onUnmounted(cleanupResources)
   box-shadow: none;
 }
 
-@media (max-width: 860px) {
+@media (max-width: 800px) {
+  .extractor-overlay[open] { padding: 6px; }
+  .extractor-dialog { width: 100%; }
   .extractor-body {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    padding: 10px;
+    gap: 10px;
   }
+  .extractor-controls { gap: 8px; }
+  .loaded .extractor-controls { order: -1; }
+  .extractor-header,
+  .extractor-footer { padding: 8px 12px; gap: 8px; }
+  .extractor-header h2 { font-size: 16px; }
+  .extractor-footer { align-items: stretch; flex-direction: column; }
+  .extractor-footer div { justify-content: flex-end; flex-wrap: wrap; gap: 6px; }
+  .extractor-footer .edit-canvas { flex: 1; }
+  .toggle-grid { grid-template-columns: 1fr; }
+  .mobile-jump { display: inline-block; }
+  .source-card { text-align: center; }
+  .source-card .mobile-jump {
+    border: none;
+    background: var(--studio-tool-blue-soft);
+    color: var(--studio-tool-blue);
+    border-radius: 6px;
+    min-height: 40px;
+    padding: 6px 16px;
+    margin-bottom: 10px;
+    cursor: pointer;
+  }
+  .preview-actions button { min-height: 42px; }
+  .download-row p { line-height: 1.45; }
+  .empty-result { min-height: 96px; }
+}
 
-  .extractor-footer {
-    align-items: stretch;
-    flex-direction: column;
-  }
-
-  .extractor-footer div {
-    justify-content: flex-end;
-  }
-
-  .toggle-grid {
-    grid-template-columns: 1fr;
-  }
+@media (max-height: 530px) {
+  .extractor-header { padding-block: 3px; }
+  .extractor-footer { padding-block: 5px; }
+  .extractor-body { padding-block: 6px; }
+}
+@media (max-height: 440px) {
+  .extractor-overlay[open] { padding: 3px; }
+  .extractor-footer { flex-direction: row; align-items: center; }
+  .preview-title { padding: 4px 10px; min-height: 28px; }
+  .result-preview { padding: 4px 8px 0; }
+  .download-row { padding: 0 8px 8px; }
 }
 </style>
