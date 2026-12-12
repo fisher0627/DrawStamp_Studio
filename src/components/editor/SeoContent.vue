@@ -24,13 +24,18 @@
         <span class="demo-label">{{ t('studio.seoContent.demo.label') }}</span>
         <h2 id="demo-title">{{ t('studio.seoContent.demo.title') }}</h2>
         <p id="demo-description">{{ t('studio.seoContent.demo.description') }}</p>
-        <button type="button" class="demo-play" aria-controls="demo-video" @click="toggleDemo">
-          <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true">
-            <path v-if="playing" d="M3 2h4v12H3zm6 0h4v12H9z" />
-            <path v-else d="M3 1.5 14 8 3 14.5z" />
-          </svg>
-          {{ playing ? t('studio.seoContent.demo.pause') : t('studio.seoContent.demo.play') }}
-        </button>
+        <div class="demo-actions">
+          <button type="button" class="demo-play" aria-controls="demo-video" @click="toggleDemo">
+            <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true">
+              <path v-if="playing" d="M3 2h4v12H3zm6 0h4v12H9z" />
+              <path v-else d="M3 1.5 14 8 3 14.5z" />
+            </svg>
+            {{ playing ? t('studio.seoContent.demo.pause') : t('studio.seoContent.demo.play') }}
+          </button>
+          <button type="button" class="demo-sample" aria-haspopup="dialog" @click="trySample">
+            {{ t('studio.seoContent.demo.trySample') }}
+          </button>
+        </div>
       </div>
       <div class="demo-player">
         <button
@@ -137,9 +142,15 @@ import { localizedPath } from '../../localizedRoutes'
 import seoPages from '../../seo-pages.json'
 
 const { t, locale } = useI18n()
+const emit = defineEmits<{ (e: 'try-sample'): void }>()
 const demo = ref<HTMLVideoElement | null>(null)
 const playing = ref(false)
 const started = ref(false)
+
+function trySample() {
+  demo.value?.pause()
+  emit('try-sample')
+}
 
 async function toggleDemo() {
   const video = demo.value
@@ -335,13 +346,20 @@ const evidence = computed(() => locale.value === 'zh'
   font-size: 15px;
 }
 
+.demo-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.demo-sample,
 .demo-play {
   display: inline-flex;
   align-items: center;
   gap: 9px;
   min-height: 44px;
-  margin-top: 22px;
-  padding: 10px 20px;
+  padding: 10px 16px;
   background: var(--studio-ui-red);
   color: white;
   font: inherit;
@@ -352,10 +370,21 @@ const evidence = computed(() => locale.value === 'zh'
   cursor: pointer;
 }
 
+.demo-sample {
+  border: 1px solid var(--studio-ui-red);
+  background: var(--studio-panel);
+  color: var(--studio-ui-red);
+}
+
+.demo-sample:hover {
+  background: #fff3ef;
+}
+
 .demo-play:hover {
   background: #852f29;
 }
 
+.demo-sample:focus-visible,
 .demo-play:focus-visible,
 .demo-poster:focus-visible,
 .stamp-demo video:focus-visible {
@@ -425,8 +454,14 @@ const evidence = computed(() => locale.value === 'zh'
     font-size: 14px;
   }
 
-  .demo-play {
+  .demo-actions {
     margin-top: 14px;
+    gap: 8px;
+  }
+
+  .demo-actions button {
+    font-size: 14px;
+    padding: 9px 11px;
   }
 }
 

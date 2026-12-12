@@ -13,6 +13,7 @@
 
   <StampExtractor
     v-if="showExtractorDialog"
+    :sample="extractSample"
     :primary-color="stampStore.state.config?.primaryColor || DEFAULT_STAMP_RED"
     @close="closeExtractorDialog"
     @add-image="handleExtractedStampImage"
@@ -87,7 +88,7 @@
         <button class="toolbar-btn compact" :disabled="!history.canRedo" @click="history.redo" :title="locale === 'zh' ? '重做（⌘/Ctrl Shift Z）' : 'Redo (⌘/Ctrl Shift Z)'">↷ {{ locale === 'zh' ? '重做' : 'Redo' }}</button>
         <button class="toolbar-btn compact" @click="history.commit(); showLibrary = true">{{ locale === 'zh' ? '印章库' : 'Library' }}</button>
         <LanguageSwitcher />
-        <button class="toolbar-btn compact" type="button" @click="openExtractorDialog" :title="t('homepage.canvas.extractStampTitle')">
+        <button class="toolbar-btn compact" type="button" @click="openExtractorDialog()" :title="t('homepage.canvas.extractStampTitle')">
           <span class="toolbar-icon">印</span>
           <span class="toolbar-label">{{ t('homepage.canvas.extractStamp') }}</span>
         </button>
@@ -318,7 +319,7 @@
       </div>
     </div>
 
-    <SeoContent />
+    <SeoContent @try-sample="openExtractorDialog(true)" />
 </template>
 
 <script setup lang="ts">
@@ -427,6 +428,7 @@ const MM_PER_PIXEL = 10 // 毫米换算像素
 let drawStampUtils: DrawStampUtils
 const isDraggable = ref(true) // 是否开启拖动
 const showExtractorDialog = ref(false)
+const extractSample = ref(false)
 const route = useRoute()
 let disposed = false
 let fontRevision = 0
@@ -840,7 +842,8 @@ const closeTemplateMetaDialog = () => {
   pendingTemplateConfig.value = null
 }
 
-const openExtractorDialog = () => {
+const openExtractorDialog = (sample = false) => {
+  extractSample.value = sample
   if (!showExtractorDialog.value) trackEvent('extract_start')
   showExtractorDialog.value = true
 }
