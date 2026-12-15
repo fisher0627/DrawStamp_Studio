@@ -4,6 +4,8 @@
 
 DrawStamp Studio 可以从扫描件或照片中提取红色印迹，直接下载透明 PNG。也可以从模板开始，在画布上调整文字、图案和尺寸，再导出 PNG、SVG 或 JPEG。图片处理在浏览器本地完成。
 
+**[直接使用网页版](https://wosp.cc.cd/)，无需安装。** GitHub 的 `Source code (zip)` 是开发用的源码包，不是 Windows 安装包；解压后双击 `index.html` 不会启动应用。
+
 [![Live Demo](https://img.shields.io/badge/Live-Demo-FF0015?style=for-the-badge)](https://wosp.cc.cd/)
 [![Cloudflare Pages](https://img.shields.io/badge/Cloudflare-Pages-F38020?style=for-the-badge&logo=cloudflare&logoColor=white)](https://wosp.cc.cd/)
 [![Version](https://img.shields.io/badge/Version-0.9.0-234c5c?style=for-the-badge)](CHANGELOG.md)

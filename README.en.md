@@ -4,6 +4,8 @@
 
 DrawStamp Studio extracts red stamp marks from scans and photos and saves them as transparent PNGs. You can also start from a template, edit text and graphics on the canvas, and export PNG, SVG or JPEG. Image processing stays in your browser.
 
+**[Use the web app](https://wosp.cc.cd/en/). No installation needed.** GitHub’s `Source code (zip)` is a developer archive, not a Windows installer. Double-clicking `index.html` after extracting it won’t launch the app.
+
 [![Live Demo](https://img.shields.io/badge/Live-Demo-FF0015?style=for-the-badge)](https://wosp.cc.cd/en/)
 [![Cloudflare Pages](https://img.shields.io/badge/Cloudflare-Pages-F38020?style=for-the-badge&logo=cloudflare&logoColor=white)](https://wosp.cc.cd/en/)
 [![Version](https://img.shields.io/badge/Version-0.9.0-234c5c?style=for-the-badge)](CHANGELOG.md)
