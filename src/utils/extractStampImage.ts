@@ -219,33 +219,80 @@ const cleanMask = (source: Uint8Array, width: number, height: number, level: num
   return current
 }
 
-// Recover only thin, red-tinted detail explicitly selected on the source.
+// Estimate local paper tint, then recover connected red detail in the selected area.
 export const recoverLocalPaleRed = (data: Uint8ClampedArray, base: Uint8Array, width: number, height: number, area: StampCrop) => {
+  if (width <= 6 || height <= 6) return new Uint8Array(base.length)
   const x0 = clamp(Math.floor(area.x), 3, width - 3)
   const y0 = clamp(Math.floor(area.y), 3, height - 3)
   const x1 = clamp(Math.ceil(area.x + area.width), 3, width - 3)
   const y1 = clamp(Math.ceil(area.y + area.height), 3, height - 3)
   const detail = new Uint8Array(base.length)
-  const strength = (index: number) => data[index * 4] - Math.max(data[index * 4 + 1], data[index * 4 + 2])
-  const axes = [1, width, width + 1, width - 1]
+  const signal = new Float32Array(base.length)
+  const queue: number[] = []
+  if (x1 <= x0 || y1 <= y0) return detail
+
+  // Twice-chroma bins preserve half-step precision. Slide a 9×9 histogram
+  // one column at a time, avoiding a separate percentile sort for every pixel.
+  const histogram = new Uint8Array(1021)
+  const buckets = new Uint8Array(32)
+  const chromaBin = (idx: number) => 510 + 2 * data[idx * 4] - data[idx * 4 + 1] - data[idx * 4 + 2]
+  const count = (bin: number, delta: number) => {
+    histogram[bin] += delta
+    buckets[bin >>> 5] += delta
+  }
   for (let y = y0; y < y1; y++) {
+    histogram.fill(0)
+    buckets.fill(0)
+    const rows = Array.from({ length: 9 }, (_, i) => clamp(y + i - 4, 0, height - 1) * width)
+    for (const row of rows) {
+      for (let dx = -4; dx <= 4; dx++) count(chromaBin(row + clamp(x0 + dx, 0, width - 1)), 1)
+    }
     for (let x = x0; x < x1; x++) {
-      const index = y * width + x
-      const i = index * 4
-      const red = strength(index)
-      if (base[index] || data[i + 3] < 200 || data[i] < 185 || red < 9 ||
-          Math.abs(data[i + 1] - data[i + 2]) > Math.max(7, red * 0.8)) continue
-      for (const step of axes) {
-        const left = Math.min(strength(index - step), strength(index - 2 * step), strength(index - 3 * step))
-        const right = Math.min(strength(index + step), strength(index + 2 * step), strength(index + 3 * step))
-        if (left <= red - 6 && right <= red - 6) {
-          detail[index] = 1
-          break
+      if (x > x0) {
+        for (const row of rows) {
+          count(chromaBin(row + Math.max(0, x - 5)), -1)
+          count(chromaBin(row + Math.min(width - 1, x + 4)), 1)
         }
+      }
+      const idx = y * width + x
+      const i = idx * 4
+      const bin = chromaBin(idx)
+      const red = (bin - 510) / 2
+      if (data[i + 3] < 200 || data[i] < 170 || red <= 3 ||
+          Math.abs(data[i + 1] - data[i + 2]) >= Math.max(8, red * 0.9)) continue
+      let rank = 24
+      let bucket = 0
+      while (rank >= buckets[bucket]) rank -= buckets[bucket++]
+      let paperBin = bucket << 5
+      while (rank >= histogram[paperBin]) rank -= histogram[paperBin++]
+      signal[idx] = (bin - paperBin) / 2
+      if (signal[idx] >= 6.6) {
+        detail[idx] = 1
+        queue.push(idx)
       }
     }
   }
-  return removeSmallComponents(detail, width, height, 2)
+  // Weak strokes survive only when connected to a stronger red signal.
+  for (let h = 0; h < queue.length; h++) {
+    const idx = queue[h]
+    const x = idx % width
+    const y = Math.floor(idx / width)
+    for (let dy = -1; dy <= 1; dy++) {
+      for (let dx = -1; dx <= 1; dx++) {
+        const nx = x + dx
+        const ny = y + dy
+        const k = ny * width + nx
+        if (nx < x0 || nx >= x1 || ny < y0 || ny >= y1 || detail[k] || signal[k] < 3) continue
+        detail[k] = 1
+        queue.push(k)
+      }
+    }
+  }
+  const filtered = removeSmallComponents(detail, width, height, 2)
+  for (let i = 0; i < filtered.length; i++) {
+    if (filtered[i]) filtered[i] = base[i] ? 0 : Math.round(clamp(35 + 9 * signal[i], 50, 225))
+  }
+  return filtered
 }
 
 const getBounds = (mask: Uint8Array, width: number, height: number) => {
@@ -379,7 +426,7 @@ export async function extractStampFromFile(file: File, options: ExtractStampOpti
       outputData.data[outputOffset] = Math.round(target.r * shade)
       outputData.data[outputOffset + 1] = Math.round(target.g * shade)
       outputData.data[outputOffset + 2] = Math.round(target.b * shade)
-      outputData.data[outputOffset + 3] = Math.min(recovered?.[sourceIndex] ? clamp(dominance * 3, 25, 145) : alpha, originalAlpha)
+      outputData.data[outputOffset + 3] = Math.min(recovered?.[sourceIndex] || alpha, originalAlpha)
     }
   }
 
