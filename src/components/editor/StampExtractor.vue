@@ -45,7 +45,7 @@
               <span>{{ t('studio.extractor.sourcePreview') }}</span>
               <small>{{ sourceSize || t('studio.extractor.waitingUpload') }}</small>
             </div>
-            <ImageCropper :key="sourceUrl" :source="sourceUrl" @crop="changeCrop" />
+            <ImageCropper :key="sourceUrl" :source="sourceUrl" @crop="changeCrop" @pale-red-area="changePaleRedArea" />
             <button type="button" class="mobile-jump" @click="focusResult">
               {{ t('studio.extractor.viewResult') }}
             </button>
@@ -197,6 +197,8 @@ let processTimer = 0
 let isDisposed = false
 let processRevision = 0
 const crop = ref<StampCrop>()
+const paleRedArea = ref<StampCrop>()
+const changePaleRedArea = (value: StampCrop | undefined) => { paleRedArea.value = value; scheduleProcess() }
 const retouchedUrl = ref('')
 const retouchRevision = ref(0)
 const changeCrop = (value: StampCrop | undefined) => { crop.value = value; scheduleProcess() }
@@ -295,6 +297,7 @@ const process = async () => {
   try {
     const nextResult = await extractStampFromFile(selectedFile.value, {
       crop: crop.value,
+      paleRedArea: paleRedArea.value,
       threshold: threshold.value,
       cleanup: cleanup.value,
       targetColor: targetColor.value,
@@ -346,6 +349,7 @@ const applyFile = async (file: File) => {
   const revision = processRevision
   isProcessing.value = true
   crop.value = undefined
+  paleRedArea.value = undefined
   selectedFile.value = file
   if (sourceUrl.value) URL.revokeObjectURL(sourceUrl.value)
   sourceUrl.value = URL.createObjectURL(file)

@@ -2,6 +2,7 @@ export type StampCrop = { x: number; y: number; width: number; height: number }
 
 export type ExtractStampOptions = {
   crop?: StampCrop
+  paleRedArea?: StampCrop
   threshold: number
   cleanup: number
   targetColor: string
@@ -218,6 +219,35 @@ const cleanMask = (source: Uint8Array, width: number, height: number, level: num
   return current
 }
 
+// Recover only thin, red-tinted detail explicitly selected on the source.
+export const recoverLocalPaleRed = (data: Uint8ClampedArray, base: Uint8Array, width: number, height: number, area: StampCrop) => {
+  const x0 = clamp(Math.floor(area.x), 3, width - 3)
+  const y0 = clamp(Math.floor(area.y), 3, height - 3)
+  const x1 = clamp(Math.ceil(area.x + area.width), 3, width - 3)
+  const y1 = clamp(Math.ceil(area.y + area.height), 3, height - 3)
+  const detail = new Uint8Array(base.length)
+  const strength = (index: number) => data[index * 4] - Math.max(data[index * 4 + 1], data[index * 4 + 2])
+  const axes = [1, width, width + 1, width - 1]
+  for (let y = y0; y < y1; y++) {
+    for (let x = x0; x < x1; x++) {
+      const index = y * width + x
+      const i = index * 4
+      const red = strength(index)
+      if (base[index] || data[i + 3] < 200 || data[i] < 185 || red < 9 ||
+          Math.abs(data[i + 1] - data[i + 2]) > Math.max(7, red * 0.8)) continue
+      for (const step of axes) {
+        const left = Math.min(strength(index - step), strength(index - 2 * step), strength(index - 3 * step))
+        const right = Math.min(strength(index + step), strength(index + 2 * step), strength(index + 3 * step))
+        if (left <= red - 6 && right <= red - 6) {
+          detail[index] = 1
+          break
+        }
+      }
+    }
+  }
+  return removeSmallComponents(detail, width, height, 2)
+}
+
 const getBounds = (mask: Uint8Array, width: number, height: number) => {
   const xValues: number[] = []
   const yValues: number[] = []
@@ -283,8 +313,29 @@ export async function extractStampFromFile(file: File, options: ExtractStampOpti
   const imageData = sourceCtx.getImageData(0, 0, width, height)
   const { mask: rawMask, redPixels } = createMask(imageData.data, width, height, options.threshold)
   const mask = cleanMask(rawMask, width, height, options.cleanup, options.edgeEnhance)
+  const baseBounds = getBounds(mask, width, height)
+  const area = options.paleRedArea
+  const recovered = area && width > 6 && height > 6 ? recoverLocalPaleRed(imageData.data, mask, width, height, {
+    x: (area.x - sx) * width / sw,
+    y: (area.y - sy) * height / sh,
+    width: area.width * width / sw,
+    height: area.height * height / sh
+  }) : undefined
+  let bounds = baseBounds
+  if (recovered) {
+    let x0 = baseBounds?.x ?? width, y0 = baseBounds?.y ?? height
+    let x1 = baseBounds ? baseBounds.x + baseBounds.width : 0
+    let y1 = baseBounds ? baseBounds.y + baseBounds.height : 0
+    for (let i = 0; i < mask.length; i++) {
+      if (!recovered[i]) continue
+      mask[i] = 1
+      const x = i % width, y = Math.floor(i / width)
+      x0 = Math.min(x0, Math.max(0, x - 12)); y0 = Math.min(y0, Math.max(0, y - 12))
+      x1 = Math.max(x1, Math.min(width, x + 13)); y1 = Math.max(y1, Math.min(height, y + 13))
+    }
+    if (x1 > x0 && y1 > y0) bounds = { x: x0, y: y0, width: x1 - x0, height: y1 - y0 }
+  }
   const finalPixels = countMaskPixels(mask)
-  const bounds = getBounds(mask, width, height)
 
   if (!bounds || finalPixels < 20) {
     throw new Error('未识别到明显的红色印章区域')
@@ -328,7 +379,7 @@ export async function extractStampFromFile(file: File, options: ExtractStampOpti
       outputData.data[outputOffset] = Math.round(target.r * shade)
       outputData.data[outputOffset + 1] = Math.round(target.g * shade)
       outputData.data[outputOffset + 2] = Math.round(target.b * shade)
-      outputData.data[outputOffset + 3] = Math.min(alpha, originalAlpha)
+      outputData.data[outputOffset + 3] = Math.min(recovered?.[sourceIndex] ? clamp(dominance * 3, 25, 145) : alpha, originalAlpha)
     }
   }
 
